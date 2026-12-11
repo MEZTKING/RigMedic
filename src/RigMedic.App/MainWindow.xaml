@@ -1,0 +1,369 @@
+﻿<Window x:Class="RigMedic.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="clr-namespace:RigMedic.Core.Models;assembly=RigMedic.Core"
+        Title="RigMedic — PC Crash, Hang &amp; Black-Screen Doctor"
+        Width="1120" Height="780"
+        MinWidth="900" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgCanvasBrush}">
+
+    <Window.Resources>
+        <Style x:Key="FixKindButtonStyle" TargetType="Button" BasedOn="{StaticResource FixButton}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:FixKind.Guided}">
+                    <Setter Property="Background" Value="#1E3A5F"/>
+                    <Setter Property="Foreground" Value="#E0F2FE"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="22,18,22,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. Top Header Bar -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,14" LastChildFill="False">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="40" Height="40" CornerRadius="10" Background="#1D4ED8" Margin="0,0,12,0">
+                    <TextBlock Text="RM" FontSize="16" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="RigMedic" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock Text="Windows Hang, Black-Screen &amp; Crash Doctor" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AdminStatusLabel}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                </Border>
+                <Button Content="Restart as Admin" Style="{StaticResource SecondaryButton}" Visibility="{Binding ShowRestartAsAdmin}" Command="{Binding RestartAsAdminCommand}" Margin="0,0,8,0"/>
+                <Button Content="Scan My PC" Style="{StaticResource PrimaryButton}" Command="{Binding ScanCommand}" MinWidth="128"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 2. Verdict Hero Card & Scan Progress -->
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Health Score Badge -->
+                <Border Grid.Column="0" Width="76" Height="76" CornerRadius="38" Background="{StaticResource BgElevatedBrush}" BorderBrush="{Binding HealthScoreBrush}" BorderThickness="3.5" Margin="0,0,18,0" VerticalAlignment="Center">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding HealthScore}" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <TextBlock Text="/ 100" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,-2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Verdict Copy + Progress -->
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding VerdictTitle}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding VerdictSubtitle}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+
+                    <StackPanel Margin="0,8,0,0" Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}">
+                        <ProgressBar Value="{Binding ScanProgress}" Maximum="100" Height="6" Foreground="{StaticResource AccentBlueBrush}" Background="#1E293B" BorderThickness="0"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding ScanStatus}" FontSize="11.5" Foreground="{StaticResource AccentBlueBrush}" Margin="0,5,0,0"/>
+
+                    <Border Background="#0F2942" BorderBrush="#1D4ED8" BorderThickness="1" CornerRadius="6" Padding="9,5" Margin="0,8,0,0" Visibility="{Binding HasDiffBanner, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{Binding DiffBannerText}" FontSize="12" Foreground="#BAE6FD" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Quick Actions -->
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button Content="Create Restore Point" Style="{StaticResource SecondaryButton}" Command="{Binding CreateRestorePointCommand}" Margin="0,0,0,6"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Export HTML" Style="{StaticResource SecondaryButton}" Command="{Binding ExportHtmlCommand}" Margin="0,0,6,0"/>
+                        <Button Content="Export MD" Style="{StaticResource SecondaryButton}" Command="{Binding ExportMarkdownCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding LastScannedText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 3. Status / Feedback Banner -->
+        <Border Grid.Row="2" Background="#0C2D23" BorderBrush="#10B981" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,10" Visibility="{Binding HasBanner, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding BannerMessage}" Foreground="#A7F3D0" FontSize="12.5" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- 4. Main Content Tabs -->
+        <TabControl Grid.Row="3">
+            <!-- TAB 1: OVERVIEW & FIXES -->
+            <TabItem Header="Overview &amp; Fixes">
+                <Grid Margin="0,12,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Filter Chips -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,12">
+                        <Button Content="All Findings" Style="{StaticResource SecondaryButton}" Command="{Binding FilterCommand}" CommandParameter="All" Margin="0,0,8,0"/>
+                        <Button Content="Problems Only" Style="{StaticResource SecondaryButton}" Command="{Binding FilterCommand}" CommandParameter="Problems" Margin="0,0,8,0"/>
+                        <Button Content="Healthy / Ruled Out" Style="{StaticResource SecondaryButton}" Command="{Binding FilterCommand}" CommandParameter="Healthy"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                        <ItemsControl ItemsSource="{Binding FilteredFindings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource BgCardBrush}" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="11" Margin="0,0,0,12" ClipToBounds="True">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="5"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Grid.Column="0" Background="{Binding AccentBrush}"/>
+
+                                            <StackPanel Grid.Column="1" Margin="16,14,16,14">
+                                                <!-- Top Row: Badge + Category + Component -->
+                                                <DockPanel Margin="0,0,0,6">
+                                                    <Border Background="{Binding BadgeBackgroundBrush}" CornerRadius="6" Padding="8,2" DockPanel.Dock="Left" Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding SeverityLabel}" FontSize="11" FontWeight="Bold" Foreground="{Binding AccentBrush}"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Category}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" DockPanel.Dock="Left"/>
+                                                    <TextBlock Text="{Binding AffectedComponent}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                </DockPanel>
+
+                                                <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="Bold" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding Summary}" FontSize="13" Margin="0,5,0,0" TextWrapping="Wrap"/>
+
+                                                <!-- Plain English Why -->
+                                                <Border Background="{StaticResource BgElevatedBrush}" CornerRadius="8" Padding="11,8" Margin="0,10,0,0">
+                                                    <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="#CBD5E1">
+                                                        <Run Text="Why this matters: " FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                                                        <Run Text="{Binding PlainEnglishWhy, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </Border>
+
+                                                <!-- Action Buttons -->
+                                                <ItemsControl ItemsSource="{Binding Fixes}" Margin="0,10,0,0" Visibility="{Binding HasFixes, Converter={StaticResource BoolToVis}}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel Orientation="Horizontal"/>
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Button Content="{Binding Title}"
+                                                                    ToolTip="{Binding Description}"
+                                                                    Style="{StaticResource FixKindButtonStyle}"
+                                                                    Command="{Binding DataContext.ApplyFixCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Margin="0,0,8,6"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+
+                                                <!-- Expandable Technical Evidence -->
+                                                <Expander Header="Technical Evidence" Margin="0,6,0,0" Visibility="{Binding HasEvidence, Converter={StaticResource BoolToVis}}">
+                                                    <Border Background="#0B1120" CornerRadius="7" Padding="10,8" Margin="0,6,0,0">
+                                                        <ItemsControl ItemsSource="{Binding TechnicalEvidence}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,3"/>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </Border>
+                                                </Expander>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 2: CRASH TIMELINE -->
+            <TabItem Header="Crash Timeline">
+                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                    <ItemsControl ItemsSource="{Binding CrashEpisodes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="Bold" DockPanel.Dock="Left"/>
+                                            <Border Background="#1E293B" CornerRadius="6" Padding="8,3" DockPanel.Dock="Right">
+                                                <TextBlock Text="{Binding Outcome}" FontSize="11.5" Foreground="#FDE68A" FontWeight="SemiBold"/>
+                                            </Border>
+                                        </DockPanel>
+                                        <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}">
+                                            <Run Text="{Binding CrashTime, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"/>
+                                            <Run Text="  •  "/>
+                                            <Run Text="{Binding LikelyCause}" Foreground="#E2E8F0"/>
+                                        </TextBlock>
+
+                                        <ItemsControl ItemsSource="{Binding Events}" Margin="6,10,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,0,0,6">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="72"/>
+                                                            <ColumnDefinition Width="86"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" FontFamily="Consolas" FontSize="12" Foreground="#94A3B8"/>
+                                                        <Border Grid.Column="1" Background="#1E293B" CornerRadius="4" Padding="6,1" HorizontalAlignment="Left" Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding Code}" FontFamily="Consolas" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="2" Text="{Binding PlainEnglish}" FontSize="12.5" TextWrapping="Wrap"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 3: SYSTEM & DRIVERS -->
+            <TabItem Header="System &amp; Drivers">
+                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Hardware Card -->
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="Hardware &amp; Firmware" FontSize="15" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <ItemsControl ItemsSource="{Binding HardwareRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,7">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="135"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Key}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12.5" TextWrapping="Wrap"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Graphics & Power Settings Card -->
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                                <StackPanel>
+                                    <TextBlock Text="Graphics, Power &amp; Dump Settings" FontSize="15" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <ItemsControl ItemsSource="{Binding ConfigRows}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,0,0,7">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="185"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Key}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="12.5" TextWrapping="Wrap"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Active GPU & Low-Level Hardware Drivers -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Active GPU &amp; Low-Level Hardware Kernel Drivers" FontSize="15" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding LowLevelDrivers}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" Foreground="#CBD5E1" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Startup Apps -->
+                        <Border Style="{StaticResource CardBorder}">
+                            <Expander Header="Startup Applications">
+                                <ItemsControl ItemsSource="{Binding StartupSummary}" Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" FontFamily="Consolas" FontSize="11.5" Foreground="#94A3B8" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Expander>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 4: HISTORY & UNDO -->
+            <TabItem Header="History &amp; Undo">
+                <ScrollViewer Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Every fix RigMedic applies is logged below with its exact previous value so you can undo any change in one click."
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                        <ItemsControl ItemsSource="{Binding RollbackEntries}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,10">
+                                        <DockPanel>
+                                            <Button Content="Undo" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                                    Command="{Binding DataContext.UndoEntryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsReverted}" Value="True">
+                                                                <Setter Property="IsEnabled" Value="False"/>
+                                                                <Setter Property="Content" Value="Reverted"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+
+                                            <StackPanel Margin="0,0,14,0">
+                                                <TextBlock Text="{Binding FixTitle}" FontSize="14.5" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding Description}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                                <TextBlock FontSize="11.5" Foreground="#64748B" Margin="0,4,0,0">
+                                                    <Run Text="Applied: "/>
+                                                    <Run Text="{Binding AppliedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"/>
+                                                    <Run Text="  •  Previous: "/>
+                                                    <Run Text="{Binding PreviousValue}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

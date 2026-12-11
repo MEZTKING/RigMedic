@@ -1,0 +1,14 @@
+# .NET / Visual Studio build outputs
+bin/
+obj/
+dist/
+out/
+.vs/
+*.user
+*.suo
+*.pdb
+*.cache
+*.log
+TestResults/
+*.nupkg
+*.snupkg

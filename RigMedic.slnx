@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RigMedic.App/RigMedic.App.csproj" />
+    <Project Path="src/RigMedic.Core/RigMedic.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RigMedic.Core.Tests/RigMedic.Core.Tests.csproj" />
+  </Folder>
+</Solution>
